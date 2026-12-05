@@ -14,7 +14,7 @@ homographmark=hm
 includehyphen=off
 fuzzymodifier=35%
 =cut
-use 5.020;
+use 5.036;
 use utf8;
 use open qw/:std :utf8/;
 
