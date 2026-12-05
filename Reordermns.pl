@@ -117,8 +117,17 @@ for my $oplline (@opledfile_in) {
 		say $LOGFILE "Found an empty \\$mnrefmark field in record:$oplline" if length($mn) == 0;
 		push @mns, $mn;
 		}
-	foreach (@mns) {
-		push @fuzinds, aindex ($_, ["$fuzzymodifier"], $lx);
+	foreach my $mn (@mns) {
+		my $ind =index( $lx, $mn );
+		if ($ind < 0) {
+			say $LOGFILE "INFO:No exact match, guessing (", $mn, ") inside ($lx)";
+			$ind = aindex ($mn, ["$fuzzymodifier"], $lx);
+			if ($ind < 0) {
+				say $LOGFILE "ERROR: Couldn't find (", $mn,  ") inside ($lx)\nIn record:$oplline";
+				$ind=999;
+				};
+			} ;
+		push @fuzinds, $ind;
 		}
 	# H/T https://stackoverflow.com/a/16397775/1170224
 	my @order = sort { $fuzinds[$a] <=> $fuzinds [$b] } 0 .. $#fuzinds;
@@ -129,9 +138,6 @@ for my $oplline (@opledfile_in) {
 	@mnorgs = @mnorgs[@order];
 	@mns = @mns[@order];
 	@fuzinds = @fuzinds[@order];
-	for ( my $i = 0; $i < @fuzinds; $i++ ) {
-		say $LOGFILE "Couldn't find (", $mns[$i], ") inside ($lx)\nIn record:$oplline" if $fuzinds[$i] < 0;
-		}
 	say STDERR "lx:$lx" if $debug;
 	say STDERR "\\mns:" if $debug;
 	foreach (@mns) {
